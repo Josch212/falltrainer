@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7B4FA0">
+<title>Psychopathologie Trainer</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <h1>🌱 Psychopathologie Trainer</h1>
+  <div class="score" id="scoreDisplay">Score: 0/0</div>
+</header>
+
+<main id="app">
+
+  <!-- HOME / WELCOME -->
+  <section id="screenHome" class="screen">
+    <div class="home-hero">
+      <div id="homeTree" class="home-tree"></div>
+      <h2 class="home-title">Willkommen zurück!</h2>
+      <p class="home-subtitle" id="homeSubtitle">100 Fälle warten auf dich.</p>
+      <div class="streak-bar" id="streakBar"></div>
+      <div class="tipp-card" id="tippCard"></div>
+      <div class="home-stats" id="homeStats"></div>
+      <div class="home-buttons">
+        <button class="btn-primary btn-start" id="btnStart">📖 Lernen starten</button>
+        <button class="btn-exam" id="btnExam">📝 Prüfungssimulation (28 Fälle)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE LIST -->
+  <section id="screenList" class="screen hidden">
+    <div class="filter-bar">
+      <label for="icdFilter">ICD-10-Gruppe filtern:</label>
+      <div class="filter-row">
+        <select id="icdFilter">
+          <option value="">Alle Gruppen</option>
+        </select>
+        <button class="icd-info-btn" id="btnIcdInfo" title="Info zur ICD-Gruppe">?</button>
+        <button class="btn-filter-weakness" id="btnWeakness">⚡ Schwächen</button>
+      </div>
+    </div>
+    <div id="caseList" class="case-list"></div>
+  </section>
+
+  <!-- CASE (3 phases) -->
+  <section id="screenCase" class="screen hidden">
+    <button class="btn-back" id="btnBack">&larr; Zur Übersicht</button>
+
+    <div class="progress-dots" id="progressDots">
+      <div class="dot-group">
+        <span class="dot active" data-phase="1">1</span>
+        <span class="dot-label">Lesen</span>
+      </div>
+      <div class="dot-group">
+        <span class="dot" data-phase="2">2</span>
+        <span class="dot-label">Einordnen</span>
+      </div>
+      <div class="dot-group">
+        <span class="dot" data-phase="3">3</span>
+        <span class="dot-label">Ergebnis</span>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div id="phase1" class="phase">
+      <h2 class="section-title">→ Fallvignette</h2>
+      <div class="vignette-card" id="vignetteCard">
+        <p id="vignetteText" class="vignette-text"></p>
+      </div>
+      <button class="btn-primary" id="btnToPhase2">Weiter zur Einordnung</button>
+    </div>
+
+    <!-- Phase 2 -->
+    <div id="phase2" class="phase hidden">
+      <h2 class="section-title">→ ICD-10-Gruppe</h2>
+      <p class="hint">Welcher Diagnosegruppe ordnest du den Fall zu?</p>
+      <div id="icdChoiceContainer" class="chip-container"></div>
+
+      <h2 class="section-title">→ Leitsymptome</h2>
+      <p class="hint">Tippe alle Symptome an, die im Fall beschrieben sind.</p>
+      <div id="symptomChoiceContainer" class="chip-container"></div>
+
+      <button class="btn-primary" id="btnCheck" disabled>Auswerten</button>
+      <p class="check-hint" id="checkHint">Wähle eine ICD-Gruppe und mindestens ein Symptom.</p>
+    </div>
+
+    <!-- Phase 3 -->
+    <div id="phase3" class="phase hidden">
+      <h2 class="section-title">→ Auflösung</h2>
+
+      <div class="feedback-message" id="feedbackMsg"></div>
+
+      <div class="icd-result" id="icdResult"></div>
+
+      <h3 class="subsection-title">Leitsymptome</h3>
+      <div id="resultChips" class="chip-container"></div>
+
+      <div class="merksatz-box" id="merksatzBox">
+        <p id="erklaerungKurz"></p>
+      </div>
+
+      <div id="diagrammContainer" class="diagramm-container hidden"></div>
+
+      <h3 class="subsection-title">Elementarstörungen</h3>
+      <div id="elementarList" class="chip-container static"></div>
+
+      <button class="btn-accordion" id="btnWarum">
+        <span>Warum ist das so?</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content" id="detailBox">
+        <p><span class="icon-wichtig">⚠</span> <span id="erklaerungDetail"></span></p>
+      </div>
+
+      <button class="btn-primary" id="btnNext">Nächster Fall</button>
+    </div>
+  </section>
+
+  <!-- EXAM SIMULATION -->
+  <section id="screenExam" class="screen hidden">
+    <div class="exam-header">
+      <button class="btn-abort-exam" id="btnAbortExam">✕ Abbrechen</button>
+      <span class="exam-counter" id="examCounter">1 / 28</span>
+    </div>
+    <div class="exam-progress-bar">
+      <div class="exam-progress-fill" id="examProgressFill" style="width:0%"></div>
+    </div>
+
+    <h2 class="section-title">→ Fallvignette</h2>
+    <div class="vignette-card">
+      <p id="examVignetteText" class="vignette-text"></p>
+    </div>
+
+    <h2 class="section-title">→ ICD-10-Gruppe</h2>
+    <div id="examIcdContainer" class="chip-container"></div>
+
+    <h2 class="section-title">→ Leitsymptome</h2>
+    <div id="examSymptomContainer" class="chip-container"></div>
+
+    <button class="btn-primary" id="btnExamNext" disabled>Nächster Fall</button>
+    <p class="check-hint" id="examCheckHint">Wähle eine ICD-Gruppe und mindestens ein Symptom.</p>
+  </section>
+
+  <!-- EXAM RESULTS -->
+  <section id="screenExamResults" class="screen hidden">
+    <h2 class="progress-page-title">📝 Prüfungsergebnis</h2>
+    <div class="exam-results-summary" id="examResultsSummary"></div>
+    <div id="examResultsList"></div>
+    <button class="btn-primary" id="btnExamDone">Zurück zum Start</button>
+  </section>
+
+  <!-- SPIELE -->
+  <section id="screenGames" class="screen hidden">
+    <div class="games-hero">
+      <h2 class="games-title">🎮 Lernspiele</h2>
+      <p class="games-subtitle">Wissen vertiefen — spielerisch!</p>
+    </div>
+
+    <div id="gameMenu" class="game-menu">
+      <button class="game-card" id="btnGameAbwehr">
+        <span class="game-card-icon">🎭</span>
+        <span class="game-card-title">Abwehr-Zuordnung</span>
+        <span class="game-card-desc">Erkenne den Abwehrmechanismus am Beispiel</span>
+      </button>
+      <button class="game-card" id="btnGameResilienz">
+        <span class="game-card-icon">🌿</span>
+        <span class="game-card-title">Resilienz-Faktoren</span>
+        <span class="game-card-desc">Ordne Faktoren in Personal, Umwelt oder Prozess</span>
+      </button>
+      <button class="game-card" id="btnGameAnamnese">
+        <span class="game-card-icon">📋</span>
+        <span class="game-card-title">Anamnese-Quiz</span>
+        <span class="game-card-desc">Finde den richtigen Fachbegriff zur Beschreibung</span>
+      </button>
+    </div>
+
+    <div id="gameArea" class="game-area hidden">
+      <div class="game-header">
+        <button class="btn-back" id="btnBackGames">&larr; Zurück</button>
+        <h3 id="gameTitle" class="game-area-title"></h3>
+        <span class="game-score" id="gameScoreDisplay">0/0</span>
+      </div>
+      <div id="gameContent" class="game-content"></div>
+    </div>
+  </section>
+
+  <!-- SCHAUBILDER -->
+  <section id="screenVisual" class="screen hidden">
+    <div class="games-hero">
+      <h2 class="games-title">🧠 Schaubilder</h2>
+      <p class="games-subtitle">Konzepte visuell verstehen</p>
+    </div>
+
+    <div id="visualMenu" class="game-menu">
+      <button class="game-card" id="btnVisPyramide">
+        <span class="game-card-icon">🔺</span>
+        <span class="game-card-title">Strukturniveau-Pyramide</span>
+        <span class="game-card-desc">Abwehrmechanismen nach Reifegrad geordnet</span>
+      </button>
+      <button class="game-card" id="btnVisKreislauf">
+        <span class="game-card-icon">🔄</span>
+        <span class="game-card-title">Abwehr-Kreislauf</span>
+        <span class="game-card-desc">Wie Abwehr entsteht, wirkt und sich wiederholt</span>
+      </button>
+      <button class="game-card" id="btnVisNetz">
+        <span class="game-card-icon">🔗</span>
+        <span class="game-card-title">Verwandtschaften</span>
+        <span class="game-card-desc">Welche Mechanismen bedingen sich gegenseitig</span>
+      </button>
+      <button class="game-card" id="btnVisStoerung">
+        <span class="game-card-icon">🧩</span>
+        <span class="game-card-title">Abwehr &amp; Störungsbilder</span>
+        <span class="game-card-desc">Welche Störung nutzt welche Mechanismen</span>
+      </button>
+      <button class="game-card" id="btnVisIcd">
+        <span class="game-card-icon">📊</span>
+        <span class="game-card-title">ICD-10: F0 – F9</span>
+        <span class="game-card-desc">Alle Hauptgruppen mit Leitsymptomen &amp; Differentialdiagnostik</span>
+      </button>
+      <button class="game-card" id="btnVisSchulen">
+        <span class="game-card-icon">📚</span>
+        <span class="game-card-title">Therapie-Schulen</span>
+        <span class="game-card-desc">Freud, Adler, Jung, Rogers &amp; Beck im Vergleich</span>
+      </button>
+      <button class="game-card" id="btnVisTriade">
+        <span class="game-card-icon">🔺</span>
+        <span class="game-card-title">Kognitive Triade (Beck)</span>
+        <span class="game-card-desc">Neg. Sicht auf Selbst, Welt &amp; Zukunft bei Depression</span>
+      </button>
+      <button class="game-card" id="btnVisRingel">
+        <span class="game-card-icon">🌀</span>
+        <span class="game-card-title">Präsuizidales Syndrom</span>
+        <span class="game-card-desc">Das 3-Phasen-Modell nach Erwin Ringel</span>
+      </button>
+    </div>
+
+    <div id="visualDetail" class="game-area hidden">
+      <div class="game-header">
+        <button class="btn-back" id="btnBackVisual">&larr; Zurück</button>
+        <h3 id="visualDetailTitle" class="game-area-title"></h3>
+      </div>
+      <div id="visualDetailContent" class="vis-content"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="screenProfile" class="screen hidden">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileAvatar">🌱</div>
+      <h2 class="profile-title" id="profileTitle">Setzling</h2>
+      <p class="profile-subtitle" id="profileSubtitle">Level 1</p>
+    </div>
+
+    <div class="progress-tree-container">
+      <div id="progressTree"></div>
+    </div>
+
+    <div class="level-bar-container" id="levelContainer"></div>
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <h3 class="achievements-title">🏆 Erfolge</h3>
+    <div id="achievementsList" class="achievements-list"></div>
+
+    <h3 class="achievements-title">📊 ICD-Gruppen</h3>
+    <div id="icdProgressBars" class="icd-progress-list"></div>
+
+    <div class="reset-section">
+      <h3>🔄 Fortschritt zurücksetzen</h3>
+      <p class="hint">Setze einzelne ICD-Gruppen zurück (Soft Reset):</p>
+      <div class="reset-icd-grid" id="resetIcdGrid"></div>
+      <button class="btn-hard-reset" id="btnHardReset">⚠ Alles zurücksetzen (Hard Reset)</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Tab Bar -->
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="home" id="tabHome">
+    <span class="tab-icon tab-svg" id="tabIconHome"></span>
+    <span class="tab-label">Start</span>
+  </button>
+  <button class="tab-btn" data-tab="list" id="tabList">
+    <span class="tab-icon tab-svg" id="tabIconList"></span>
+    <span class="tab-label">Fälle</span>
+  </button>
+  <button class="tab-btn" data-tab="games" id="tabGames">
+    <span class="tab-icon tab-svg" id="tabIconGames"></span>
+    <span class="tab-label">Spiele</span>
+  </button>
+  <button class="tab-btn" data-tab="visual" id="tabVisual">
+    <span class="tab-icon tab-svg" id="tabIconVisual"></span>
+    <span class="tab-label">Visuell</span>
+  </button>
+  <button class="tab-btn" data-tab="profile" id="tabProfile">
+    <span class="tab-icon tab-svg" id="tabIconProfile"></span>
+    <span class="tab-label">Profil</span>
+  </button>
+</nav>
+
+<!-- ICD Info Modal -->
+<div class="modal-overlay" id="icdModal">
+  <div class="modal-card">
+    <h3 id="icdModalTitle"></h3>
+    <p id="icdModalText"></p>
+    <button class="modal-close" id="btnCloseModal">Verstanden</button>
+  </div>
+</div>
+
+<!-- Avatar Picker -->
+<div class="modal-overlay" id="avatarModal">
+  <div class="modal-card avatar-picker-card">
+    <h3>Avatar wählen</h3>
+    <p class="hint">Wähle dein Profilbild:</p>
+    <div class="avatar-grid" id="avatarGrid"></div>
+    <button class="modal-close" id="btnCloseAvatar">Schließen</button>
+  </div>
+</div>
+
+<!-- Motiv Picker -->
+<div class="modal-overlay" id="motivModal">
+  <div class="modal-card motiv-picker-card">
+    <h3>Fortschritts-Motiv wählen</h3>
+    <p class="hint">Tippe auf dein Lieblingsmotiv:</p>
+    <div class="motiv-grid" id="motivGrid"></div>
+    <button class="modal-close" id="btnCloseMotiv">Schließen</button>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-card">
+    <p id="confirmText"></p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-no" id="btnConfirmNo">Abbrechen</button>
+      <button class="btn-confirm-yes" id="btnConfirmYes">Zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="diagramme.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script src="spiele.js"></script>
+<script src="schaubilder.js"></script>
+</body>
+</html>
